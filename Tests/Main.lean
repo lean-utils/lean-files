@@ -90,6 +90,9 @@ def indexCases : IO (List String) := do
   fails := fails ++ (← expect "fixed text changed" d rule 1)
   write d ".rr2/check" "#!/usr/bin/env -S lake test\n"
   run d #["add", ".rr2/check"]
+  -- `add` stages the work tree's mode, 100644; the rule wants 100755.
+  fails := fails ++ (← expect "named executable at 100644" d rule 1)
+  run d #["update-index", "--chmod=+x", ".rr2/check"]
   fails := fails ++ (← expect "fixed text restored" d rule 0)
   -- A `.lake/` file, added by force.
   write d ".lake/x.lean" "x"
