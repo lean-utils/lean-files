@@ -26,7 +26,7 @@ structure Rule where
   /-- The one directory (prefix, ending in `/`) under which `.c` and `.h` are admitted. -/
   cDir : Option String := none
   exceptions : List Exception := []
-  /-- The exact paths that may carry the executable bit (mode 100755). -/
+  /-- The exact paths that carry the executable bit: each must be mode 100755, and no other path may. -/
   executables : List String := []
   assets : List Asset := []
 
@@ -59,7 +59,8 @@ def pathFault (r : Rule) (path : String) : Option String :=
 /-- The fault of an index entry's git mode, if any. -/
 def modeFault (r : Rule) (mode path : String) : Option String :=
   match mode with
-  | "100644" => none
+  | "100644" =>
+    if r.executables.contains path then some s!"{path}: named as executable but its mode is 100644" else none
   | "100755" => if r.executables.contains path then none else some s!"{path}: the executable bit (mode 100755)"
   | "120000" => some s!"{path}: a symlink (mode 120000)"
   | "160000" => some s!"{path}: a submodule (mode 160000)"

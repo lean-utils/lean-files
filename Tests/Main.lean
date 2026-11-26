@@ -23,7 +23,7 @@ def pathTable : List (String × Bool) :=
    (".Lake/x.lean", false)]
 
 def modeTable : List (String × String × Bool) :=
-  [("100644", "A.lean", true), ("100755", "A.lean", false), ("100755", ".rr2/check", true),
+  [("100644", "A.lean", true), ("100644", ".rr2/check", false), ("100755", "A.lean", false), ("100755", ".rr2/check", true),
    ("120000", "A.lean", false), ("160000", "A.lean", false), ("040000", "A.lean", false)]
 
 def run (cwd : System.FilePath) (args : Array String) (env : Array (String × Option String) := #[]) : IO Unit := do

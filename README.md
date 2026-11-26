@@ -7,7 +7,7 @@ paths and git modes a repository may hold. No dependencies.
   (`Rule.cDir`). Any other path only as an exact-path `Exception` (with its
   reason, and optionally its fixed text) or an `Asset` (with its provenance).
 - Modes: symlinks (120000), submodules (160000), the executable bit (100755,
-  except at `Rule.executables`) and tracked `.lake/` paths are refused.
+  except at `Rule.executables`, whose paths must have it) and tracked `.lake/` paths are refused.
 - An entry of the rule that matches no tracked file fails the check.
 - `LeanFiles.check` validates the whole staged index (rename destinations
   included) and fails closed without git; call it from `lake test` and
