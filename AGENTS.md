@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.26.0 -->
+<!-- AGENTS.md version: 1.28.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -298,7 +298,10 @@ tasks go to `DECISIONS.md` next to this file: a topical ledger, not a
 chronology, in which each entry states its date, its scope and conditions,
 and what the human said. Recording an approval never
 broadens it; a superseded entry is replaced, naming what replaced it. Each
-decision has one home, and other places link to it.
+decision has one home, and other places link to it. An entry goes under
+its topic, never appended at the end of the file as the next in time: the
+end would be a write point every change shares. A prose ledger is never marked
+`merge=union`, since keeping both texts does not say which ruling governs.
 
 Record reasons and consequences, not a chronology of implementation. Do not
 create decision records for local, obvious, and easily reversible choices.
@@ -335,6 +338,24 @@ grants no approval: an agent's own proposal or follow-up gets there only
 through the rules that approve it. Only one session at a time changes such a
 repository and its `TODO.md`, across all its worktrees; other sessions read
 and answer. This rule creates no `TODO.md` where a repository has none.
+
+Where a tool runs the queue (such as rr2 with `issues/`), the one-session
+rule holds outside the tool's runs. While one of its runs holds the
+repository (from its start until its work is integrated or given up,
+including while a refused integration waits for the human), the run is the
+only writer: every other session and tool, the one that started it
+included, changes only the queue, through the tool's own commands, and changes
+nothing else in the repository; a cross-repository sync (such as
+agent-kit's `sync-policy`) included, which skips a repository a run holds.
+The tool's own runs integrate in the order the tool gives them. A ruling
+the human makes meanwhile is recorded at once as an approved item, after
+the items of earlier rulings not yet started and ahead of every other item
+not yet started; a superseded ruling's item not yet started is closed
+through the tool with a link to the new one. The item states the ruling
+exactly, its scope and what it supersedes; that item's run writes it to `DECISIONS.md` or a decision
+record, and until that run is integrated the item is the ruling's home. If
+the ruling invalidates the running work, the session that recorded it stops
+or redirects the run through the tool and says so in the item.
 
 A gap the current work meets outside its item (behavior it touched or
 relied on without a test, a missing check, a bug, a stale document, an
@@ -517,6 +538,52 @@ fewest lines. Read and trace the affected code before selecting a step.
   or external API limits.
 - When such a limit exists, treat it as a concrete requirement and verify it
   directly. Do not generalize it into arbitrary code-shape rules.
+
+#### Libraries and their consumers
+
+Applies to a library the owner publishes (a fork of his included) that another
+of his repositories pins by commit. The candidate is the library commit to be
+tagged; the runner is the committed consumer revision whose checks ran against
+it; the checks are the consumer's verification commands named in its
+architecture map.
+
+- Publication is the annotated tag `pin/<sha12>`, as for a fork (Rule 6),
+  checked on the remote in its peeled form `refs/tags/pin/<sha12>^{}`. A first
+  publication with no consumer needs a verification gate the owner approves, or
+  the library stays unpublished. Pushing a candidate branch or the tag remains
+  an outward action; nothing here grants permission to push, to switch inputs
+  or to reorder work.
+- The library item names the verifying consumer and its checks. The tag goes on
+  exactly the candidate with a recorded PASS for that candidate and runner, both
+  trees committed and clean; a dirty-tree run, a patched one included, is
+  diagnostic and never authorizes publication. The annotation is the
+  verification record's only home: the full candidate and runner SHAs, the
+  checks and their results; it is never in the candidate's tree. A check that
+  needs hardware or a tool the verifying session cannot reach (for example the
+  owner's GPU, which a library's run has no access to, though the owner's
+  machine has it) blocks the item until a run that has access (the consumer's
+  gate on the owner's machine) records its result in the annotation; no
+  substitute authorizes the tag. A change to candidate or runner voids the
+  verification.
+- A change is non-breaking for a consumer when its checks pass with that
+  consumer's integrated revision as the runner. It is breaking when they need
+  an adaptation of the consumer's own code: then the library item and a
+  consumer item are queued as a pair naming each other (pairing approves
+  nothing: Human Responsibility), and the runner is a committed revision on a
+  non-integrated branch that holds the adaptation, named by SHA in the consumer
+  item and kept until its commit lands; only that runner branch may reference
+  an untagged candidate.
+- The consumer integrates only after the tag exists, adaptation and pin in one
+  commit (each alone would fail its checks: Rule 9). If its main has not moved,
+  that commit differs from the runner only in the dependency's source location;
+  if it has moved, the runner is rebased and verified again first. Either way
+  the full checks run on the integration commit (Rule 9). A failure found after
+  publication is recorded durably and blocks adoption until it is diagnosed and
+  a recovery is approved; a tag never moves.
+- Another consumer the change breaks meets it at its own pin update, as its own
+  item; it does not block publication, unless the change needs a coordinated
+  cutover, which goes to Stop and Ask. Libraries that consume one another are
+  published dependencies first.
 
 ### 7. Delete Code and Use Clean Cutovers
 
