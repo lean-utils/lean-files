@@ -1,14 +1,16 @@
-<!-- AGENTS.md version: 1.31.0 -->
+<!-- AGENTS.md version: 1.39.0 -->
 
 # Architecture and Maintenance Policy
 
 This policy is copied verbatim from https://github.com/rofrol/agent-kit and
 changed only there; rules specific to this repository go in
 `AGENTS.project.md` next to this file, never into this file. At session
-start, before your first action, check for `AGENTS.project.md`, the
-decision ledger `DECISIONS.md` (Rule 5) and the fork ledger `docs/forks.md`
-(Rule 6) next to this file and read each one that exists in full; they apply
-alongside this policy.
+start, before your first action, check for `AGENTS.project.md`, the Lean
+rules `AGENTS.lean.md`, the decision ledger `DECISIONS.md` (Rule 5) and the
+fork ledger `docs/forks.md` (Rule 6) next to this file and read each one that
+exists in full; they apply alongside this policy.
+
+@AGENTS.project.md
 
 ## Purpose
 
@@ -559,9 +561,15 @@ architecture map.
 - Publication is the annotated tag `pin/<sha12>`, as for a fork (Rule 6),
   checked on the remote in its peeled form `refs/tags/pin/<sha12>^{}`. A first
   publication with no consumer needs a verification gate the owner approves, or
-  the library stays unpublished. Pushing a candidate branch or the tag remains
-  an outward action; nothing here grants permission to push, to switch inputs
-  or to reorder work.
+  the library stays unpublished. Pushing a candidate branch or a pin tag is
+  an outward action that needs the owner's go for that push or the owner's
+  standing permission for that repository; nothing here grants that
+  permission, or permission to switch inputs or to reorder work. A standing
+  permission's conditions, a publishing tool it requires included, are
+  stated where it is granted. The owner's standing push permission covers
+  only the repositories its text names or selects; that text is in "Working
+  through TODO.md" of the global agent rules (agent-kit's
+  `rules/AGENTS.md`).
 - The library item names the verifying consumer and its checks. The tag goes on
   exactly the candidate with a recorded PASS for that candidate and runner, both
   trees committed and clean; a dirty-tree run, a patched one included, is
@@ -878,13 +886,13 @@ weaken, bypass, or reinterpret the approval requirement.
 
 The owner's statement of 2026-11-27 (`DECISIONS.md`) delegates to a run every
 choice among options that touches no owner-gated element. The gated elements
-are: theorem statements and the definitions they rest on; money; publication
-or any outward action; access, authority or trust; deleting non-regenerable
-data; the item's own scope and exclusions; another repository's contract;
-materially different long-term architectures (the run recommends one and the
-coordinator decides); and anything Human Responsibility requires approval
-for. A choice is gated when any one of its options touches a gated element,
-counting every option the item text, the run or a consulted model names.
+are: money; publication or any outward action; access, authority or trust;
+deleting non-regenerable data; the item's own scope and exclusions; another
+repository's contract; materially different long-term architectures (the run
+recommends one and the coordinator decides); and anything Human
+Responsibility requires approval for. A choice is gated when any one of its
+options touches a gated element, counting every option the item text, the
+run or a consulted model names.
 An option touches the item's scope when it changes what the item delivers, its
 acceptance checks or its exclusions, or needs a change outside the item's
 branch or the paths it names; choosing between readings of the item text
