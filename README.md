@@ -21,3 +21,7 @@ Each repository keeps a small `Files.lean` with its `Rule` and a
 `DECISIONS.md` entry for each exception.
 
 Known hole: an extension check does not see content (a script inside a `.md`).
+
+## License
+
+Apache License 2.0, see `LICENSE`.
