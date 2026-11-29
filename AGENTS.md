@@ -1,4 +1,4 @@
-<!-- AGENTS.md version: 1.39.0 -->
+<!-- AGENTS.md version: 1.40.0 -->
 
 # Architecture and Maintenance Policy
 
@@ -573,9 +573,11 @@ architecture map.
 - The library item names the verifying consumer and its checks. The tag goes on
   exactly the candidate with a recorded PASS for that candidate and runner, both
   trees committed and clean; a dirty-tree run, a patched one included, is
-  diagnostic and never authorizes publication. The annotation is the
-  verification record's only home: the full candidate and runner SHAs, the
-  checks and their results; it is never in the candidate's tree. A check that
+  diagnostic and never authorizes publication. A PASS record is written by the
+  tool that ran the check, never claimed by an agent's commit trailer. The
+  annotation is the candidate's verification record's only home: the full
+  candidate and runner SHAs, the checks and their results; it is never in the
+  candidate's tree. A check that
   needs hardware or a tool the verifying session cannot reach (for example the
   owner's GPU, which a library's run has no access to, though the owner's
   machine has it) blocks the item until a run that has access (the consumer's
@@ -588,15 +590,27 @@ architecture map.
   consumer item are queued as a pair naming each other (pairing approves
   nothing: Human Responsibility), and the runner is a committed revision on a
   non-integrated branch that holds the adaptation, named by SHA in the consumer
-  item and kept until its commit lands; only that runner branch may reference
-  an untagged candidate.
+  item and kept until the pin commit lands; only that runner branch may
+  reference an untagged candidate.
+- The consumer's adaptation item owns the runner branch. It may make
+  provisional commits there that need no full run before them (an exception to
+  Rule 9's run before a commit): the run of the checks on the committed runner
+  qualifies the runner, and the integration check qualifies the integrated
+  commit. The item may end done without integrating the branch; the runner's
+  SHA is then named in the item that will integrate it.
 - The consumer integrates only after the tag exists, adaptation and pin in one
-  commit (each alone would fail its checks: Rule 9). If its main has not moved,
+  commit (each alone would fail its checks: Rule 9). The pin item (the
+  adaptation item itself, or the one that integrates after it ended) puts the
+  whole adaptation of the verified runner onto main's tip together with the pin
+  in that one commit; the runner branch does not move. If main has not moved,
   that commit differs from the runner only in the dependency's source location;
-  if it has moved, the runner is rebased and verified again first. Either way
-  the full checks run on the integration commit (Rule 9). A failure found after
-  publication is recorded durably and blocks adoption until it is diagnosed and
-  a recovery is approved; a tag never moves.
+  if it has, no new run on a rebased runner is needed. Either way the full
+  checks run on the integration commit (Rule 9's run at integration). Where the
+  tool that runs them records their PASS by that commit's tree, they run once
+  and the pin commit needs no full run before it; where no tool records that,
+  both of Rule 9's runs apply. A failure found after publication is recorded
+  durably and blocks adoption until it is diagnosed and a recovery is approved;
+  a tag never moves.
 - Another consumer the change breaks meets it at its own pin update, as its own
   item; it does not block publication, unless the change needs a coordinated
   cutover, which goes to Stop and Ask. Libraries that consume one another are
