@@ -1,4 +1,4 @@
-<!-- AGENTS.lean.md version: 1.40.0 -->
+<!-- AGENTS.lean.md version: 1.44.0 -->
 
 # Lean rules
 
@@ -202,6 +202,14 @@ theorem finished_absorbs (t : Nat) (i : Input) :
 - Before writing C, new machinery or a dependency, check the libraries the
   project already uses, then the owner's other Lean libraries; write no C they
   already cover.
+
+## Generated files
+
+- Put untracked files that the build generates under `.lake/`. A generated
+  file is tracked, or lives elsewhere, only when a clean checkout needs it
+  before it can be generated, when it is itself a maintained fixture or
+  deliverable, or when a tool requires its path; the repository's rules name
+  each such exception with its reason and how to regenerate it.
 
 ## Warnings
 
